@@ -273,6 +273,34 @@ export default function Technicians() {
     return top;
   }, [technicians, techSummaries]);
 
+  // Compute Top 3 Most Jobs Completed Technicians for the current selected month
+  const top3JobsTechnicians = React.useMemo(() => {
+    const list = technicians.map(tech => {
+      const summary = getTechSummary(tech.name);
+      const monthlyEarnings = getTechMonthEarning(tech.name);
+      const jobsCompleted = summary?.monthCompletedCount || summary?.totalCompleted || 0;
+      return {
+        tech,
+        monthlyEarnings,
+        jobsCompleted
+      };
+    });
+
+    // Sort descending by jobs completed, then by monthly earnings as tiebreaker
+    list.sort((a, b) => {
+      if (b.jobsCompleted !== a.jobsCompleted) {
+        return b.jobsCompleted - a.jobsCompleted;
+      }
+      return b.monthlyEarnings - a.monthlyEarnings;
+    });
+
+    const top = list.slice(0, 3).map((item, index) => ({
+      ...item,
+      rank: index + 1
+    }));
+    return top;
+  }, [technicians, techSummaries]);
+
   // Lookup map for quick rank badge on tech cards
   const techRankMap = React.useMemo(() => {
     const map = {};
@@ -1271,6 +1299,7 @@ export default function Technicians() {
         isOpen={awardsModalOpen}
         onClose={() => setAwardsModalOpen(false)}
         top3={top3EarnedTechnicians}
+        top3Jobs={top3JobsTechnicians}
         monthYear={selectedDateRange.toUpperCase() === 'THIS MONTH' ? new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() : selectedDateRange.toUpperCase()}
         adminName="SARAN KUMAR"
       />

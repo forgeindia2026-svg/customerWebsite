@@ -12,9 +12,40 @@ export const downloadRenderedCertificate = async ({
   monthYear = 'NOVEMBER 2026',
   monthlyEarnings = 0,
   jobsCompleted = 0,
-  adminName = 'SARAN KUMAR'
+  adminName = 'SARAN KUMAR',
+  awardCategory = 'earnings' // 'earnings' | 'jobs'
 }) => {
-  const rankMeta = {
+  const isJobsCategory = awardCategory === 'jobs';
+
+  const rankMeta = isJobsCategory ? {
+    1: {
+      awardBadge: 'STAR FIELD PERFORMER OF THE MONTH',
+      subRank: 'FIRST PLACE - MAXIMUM JOBS & OUTSTANDING FIELD SERVICE',
+      rankTitle: 'RANK #1 (MOST JOBS DONE)',
+      ribbonClass: 'from-blue-600 via-indigo-400 to-blue-600',
+      badgeBg: '#2563EB',
+      badgeBorder: '#3B82F6',
+      medalIcon: '🥇'
+    },
+    2: {
+      awardBadge: 'OUTSTANDING FIELD TECHNICIAN AWARD',
+      subRank: 'SECOND PLACE - 1st RUNNER UP FIELD VOLUME',
+      rankTitle: 'RANK #2 (2nd PLACE)',
+      ribbonClass: 'from-slate-500 via-slate-300 to-slate-500',
+      badgeBg: '#475569',
+      badgeBorder: '#94A3B8',
+      medalIcon: '🥈'
+    },
+    3: {
+      awardBadge: 'EXCELLENCE IN FIELD EXECUTION',
+      subRank: 'THIRD PLACE - 2nd RUNNER UP FIELD VOLUME',
+      rankTitle: 'RANK #3 (3rd PLACE)',
+      ribbonClass: 'from-indigo-800 via-indigo-600 to-indigo-800',
+      badgeBg: '#4F46E5',
+      badgeBorder: '#6366F1',
+      medalIcon: '🥉'
+    }
+  } : {
     1: {
       awardBadge: 'STAR TECHNICIAN OF THE MONTH',
       subRank: 'FIRST PLACE - TOP EARNER & HIGHEST PERFORMANCE',
@@ -47,7 +78,8 @@ export const downloadRenderedCertificate = async ({
   const meta = rankMeta[rank] || rankMeta[1];
   const techId = tech.id ? (tech.id.length > 8 ? tech.id.slice(-8) : tech.id) : 'TECH';
   const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
-  const certId = `SK-CERT-${monthYear.replace(/\s+/g, '')}-${techId}-${rank}`;
+  const categoryPrefix = isJobsCategory ? 'JOBS' : 'EARN';
+  const certId = `SK-CERT-${categoryPrefix}-${monthYear.replace(/\s+/g, '')}-${techId}-${rank}`;
 
   // Create isolated off-screen rendering element
   const container = document.createElement('div');
@@ -150,7 +182,10 @@ export const downloadRenderedCertificate = async ({
 
             <!-- Statement -->
             <div style="max-width: 820px; font-size: 12px; line-height: 1.6; color: #334155; font-family: 'Georgia', serif;">
-              In sincere recognition and appreciation of outstanding dedication, impeccable discipline, and superior technical achievements during <strong>${monthYear.toUpperCase()}</strong>. For demonstrating extraordinary service reliability and securing <strong>Rank #${rank}</strong> across all field operations.
+              ${isJobsCategory 
+                ? `In sincere recognition and appreciation of exceptional field dedication, exemplary service consistency, and superior operational output during <strong>${monthYear.toUpperCase()}</strong>. For successfully executing <strong>${jobsCompleted} Service Calls</strong> and securing <strong>Rank #${rank}</strong> in company field installations.`
+                : `In sincere recognition and appreciation of outstanding dedication, impeccable discipline, and superior technical achievements during <strong>${monthYear.toUpperCase()}</strong>. For demonstrating extraordinary service reliability and securing <strong>Rank #${rank}</strong> across all field operations.`
+              }
             </div>
 
             <!-- 3 Stat Metrics Strip -->
@@ -247,7 +282,8 @@ export const downloadRenderedCertificate = async ({
     pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
 
     const cleanTechName = tech.name ? tech.name.replace(/[^a-zA-Z0-9]/g, '_') : 'Technician';
-    const filename = `Certificate_Rank${rank}_${cleanTechName}_${monthYear.replace(/\s+/g, '_')}.pdf`;
+    const categoryTag = isJobsCategory ? 'MostJobs' : 'TopEarned';
+    const filename = `Certificate_${categoryTag}_Rank${rank}_${cleanTechName}_${monthYear.replace(/\s+/g, '_')}.pdf`;
     pdf.save(filename);
 
     return filename;
