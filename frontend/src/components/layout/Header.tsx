@@ -195,15 +195,15 @@ export default function Header() {
   return (
     <div className="w-full">
       {/* Top Contact & Login Bar */}
-      <div className="w-full bg-[#0b0f19] text-gray-200 text-sm py-2.5 border-b border-gray-800/60">
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div className="w-full bg-[#0b0f19] text-gray-200 text-[11px] sm:text-sm py-2 sm:py-2.5 border-b border-gray-800/60">
+        <div className="container max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* Contact Details */}
-          <div className="flex items-center gap-6">
-            <a href="tel:+919600975483" className="flex items-center gap-2 hover:text-white transition-colors">
-              <Phone className="h-4 w-4 text-red-500" />
-              <span className="font-medium">+91 96009 75483</span>
+          <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+            <a href="tel:+919600975483" className="flex items-center gap-1.5 sm:gap-2 hover:text-white transition-colors whitespace-nowrap">
+              <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-500 shrink-0" />
+              <span className="font-medium whitespace-nowrap">+91 96009 75483</span>
             </a>
-            <a href="mailto:sktechnologycctv@gmail.com" className="hidden sm:flex items-center gap-2 hover:text-white transition-colors">
+            <a href="mailto:sktechnologycctv@gmail.com" className="hidden sm:flex items-center gap-2 hover:text-white transition-colors whitespace-nowrap">
               <Mail className="h-4 w-4 text-red-500" />
               <span>sktechnologycctv@gmail.com</span>
             </a>
@@ -214,12 +214,12 @@ export default function Header() {
           </div>
 
           {/* Social Icons, Videos & Auth Link */}
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2 sm:gap-5 min-w-0">
             <button
               onClick={() => setReelsOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-white text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-white text-[11px] sm:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Film className="h-3.5 w-3.5 text-red-500" />
+              <Film className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-red-500 shrink-0" />
               <span>Videos</span>
             </button>
 
@@ -241,18 +241,20 @@ export default function Header() {
             <div className="hidden sm:block h-4 w-[1px] bg-gray-700/80"></div>
 
             {userToken ? (
-              <div className="flex items-center gap-3">
-                <span className="text-gray-300 text-xs font-semibold">Hi, {userName || "Customer"}</span>
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <span className="text-gray-300 text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate max-w-[95px] sm:max-w-none">
+                  Hi, {userName || "Customer"}
+                </span>
                 <button
                   onClick={handleLogout}
-                  className="text-xs font-bold text-red-500 hover:text-red-400 transition-colors cursor-pointer"
+                  className="text-[11px] sm:text-xs font-bold text-red-500 hover:text-red-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Logout
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="flex items-center gap-2 hover:text-white font-medium transition-colors">
-                <User className="h-4 w-4 text-red-500" />
+              <Link to="/login" className="flex items-center gap-1.5 sm:gap-2 hover:text-white font-medium transition-colors whitespace-nowrap shrink-0">
+                <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-500" />
                 <span className="text-gray-100">Login / Register</span>
               </Link>
             )}
