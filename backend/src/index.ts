@@ -56,6 +56,7 @@ import usersRoutes from './routes/usersRoutes';
 import agoraRoutes from './routes/agoraRoutes';
 import groupRoutes from './routes/groupRoutes';
 import expenseRoutes from './routes/expenseRoutes';
+import videoRoutes from './routes/videoRoutes';
 
 // API Routes
 app.use('/api/products', productRoutes);
@@ -77,6 +78,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/agora', agoraRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/expenses', expenseRoutes);
+app.use('/api/videos', videoRoutes);
 
 import Job from './models/Job';
 import { clearDashboardCache } from './routes/dashboardRoutes';

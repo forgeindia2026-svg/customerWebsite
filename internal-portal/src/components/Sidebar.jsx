@@ -22,7 +22,8 @@ import {
   FiActivity,
   FiLogOut,
   FiMessageSquare,
-  FiDollarSign
+  FiDollarSign,
+  FiVideo
 } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
 
@@ -98,6 +99,7 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
         { name: 'Queries', path: '/admin/queries', icon: FiHelpCircle },
         { name: 'Announcements', path: '/admin/announcements', icon: FiVolume2 },
         { name: 'Banners', path: '/admin/banners', icon: FiImage },
+        { name: 'Videos', path: '/admin/videos', icon: FiVideo },
         { name: 'Notifications', path: '/admin/notifications', icon: FiBell, badgeCount: unreadCount },
       ]
     }

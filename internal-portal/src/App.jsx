@@ -19,6 +19,7 @@ import Notifications from './pages/Notifications/Notifications';
 import Settings from './pages/Settings/Settings';
 import Queries from './pages/Queries/Queries';
 import Announcements from './pages/Announcements/Announcements';
+import Videos from './pages/Videos/Videos';
 import AdminChat from './pages/Chat/AdminChat';
 import Banners from './pages/Banners/Banners';
 import Brands from './pages/Brands/Brands';
@@ -102,6 +103,7 @@ export default function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="queries" element={<Queries />} />
             <Route path="announcements" element={<Announcements />} />
+            <Route path="videos" element={<Videos />} />
           </Route>
         </Route>
 

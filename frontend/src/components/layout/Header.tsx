@@ -15,10 +15,12 @@ import {
   ShoppingBag,
   LogOut,
   ArrowRight,
+  Film,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import SKLogo from "./SKLogo";
+import VideoReelsModal from "../reels/VideoReelsModal";
 
 const navItems = [
   {
@@ -68,6 +70,7 @@ export default function Header() {
   const [userName, setUserName] = useState<string | null>(null);
   const [cartCount, setCartCount] = useState(0);
   const [wishlistCount, setWishlistCount] = useState(0);
+  const [reelsOpen, setReelsOpen] = useState(false);
 
   useEffect(() => {
     const updateCounts = () => {
@@ -210,8 +213,16 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Social Icons & Auth Link */}
-          <div className="flex items-center gap-5">
+          {/* Social Icons, Videos & Auth Link */}
+          <div className="flex items-center gap-3 sm:gap-5">
+            <button
+              onClick={() => setReelsOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              <Film className="h-3.5 w-3.5 text-red-500" />
+              <span>Videos</span>
+            </button>
+
             <div className="hidden sm:flex items-center gap-4 text-gray-300">
               <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors" aria-label="Facebook">
                 <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -639,6 +650,8 @@ export default function Header() {
           </nav>
         </div>
       )}
+
+      <VideoReelsModal isOpen={reelsOpen} onClose={() => setReelsOpen(false)} />
     </div>
   );
 }
