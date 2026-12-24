@@ -116,7 +116,7 @@ export default function Login() {
             }
             navigate(dest);
           } else {
-            navigate("/dashboard");
+            navigate("/");
           }
         }
       } else {
