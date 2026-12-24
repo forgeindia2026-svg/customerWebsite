@@ -98,9 +98,9 @@ export default function Cart() {
     window.dispatchEvent(new Event("cart-updated"));
   };
 
-  const handleFetchLocation = () => {
+  const handleFetchLocation = (silent = false) => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      if (!silent) alert("Geolocation is not supported by your browser.");
       return;
     }
 
@@ -116,11 +116,20 @@ export default function Cart() {
               const house = addr.house_number || addr.building || addr.house || "";
               const road = addr.road || addr.street || "";
               const suburb = addr.suburb || addr.neighbourhood || addr.city_district || "";
-              const city = addr.city || addr.town || addr.village || "";
+              const city = addr.city || addr.town || addr.village || addr.county || "";
               const state = addr.state || "Tamil Nadu";
               const postcode = addr.postcode || "";
 
               const streetName = [road, suburb].filter(Boolean).join(", ");
+
+              setNewAddr((prev) => ({
+                ...prev,
+                flat: house || prev.flat || "",
+                locality: streetName || prev.locality || "",
+                city: city || suburb || prev.city || "",
+                state: state || prev.state || "Tamil Nadu",
+                pincode: (postcode || prev.pincode || "").replace(/\D/g, "").slice(0, 6),
+              }));
 
               setCheckoutForm((prev) => ({
                 ...prev,
@@ -134,9 +143,9 @@ export default function Cart() {
           })
           .catch((err) => {
             console.error("Geocoding failed:", err);
-            setCheckoutForm((prev) => ({
+            setNewAddr((prev) => ({
               ...prev,
-              street: `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`,
+              locality: prev.locality || `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`,
             }));
           })
           .finally(() => {
@@ -145,7 +154,9 @@ export default function Cart() {
       },
       (error) => {
         console.error("Geolocation error:", error);
-        alert("Failed to fetch location. Please check browser permissions and try again.");
+        if (!silent) {
+          alert("Could not detect location automatically. Please allow location access or enter your address manually.");
+        }
         setFetchingLocation(false);
       },
       {
@@ -244,13 +255,14 @@ export default function Cart() {
     localStorage.setItem("user_saved_addresses", JSON.stringify(storedAddrs));
     setSavedAddresses(storedAddrs);
 
-    // If addresses exist, select the first. Otherwise, open "Add New Address" form directly.
+    // If addresses exist, select the first. Otherwise, open "Add New Address" form directly and auto-detect location.
     if (storedAddrs.length > 0) {
       setSelectedAddressId(storedAddrs[0].id);
       setIsAddingNewAddress(false);
     } else {
       setSelectedAddressId("");
       setIsAddingNewAddress(true);
+      handleFetchLocation(true);
     }
 
     setNewAddr({
@@ -394,6 +406,38 @@ export default function Cart() {
       }
 
       const createdOrder = data.data;
+
+      // Save first-order / primary address permanently to customer profile (DB + localStorage)
+      const permanentAddress = [activeAddr.flat, activeAddr.locality, activeAddr.city, activeAddr.state]
+        .filter(Boolean)
+        .join(", ") + (activeAddr.pincode ? ` - ${activeAddr.pincode}` : "");
+
+      const existingProfileAddr = localStorage.getItem("user_address") || "";
+      const isPrimaryAddr = ("isPrimary" in activeAddr && activeAddr.isPrimary) || savedAddresses.length <= 1;
+      if (!existingProfileAddr || isPrimaryAddr) {
+        localStorage.setItem("user_address", permanentAddress);
+        localStorage.setItem("user_door_no", activeAddr.flat || "");
+        localStorage.setItem("user_street", activeAddr.locality || "");
+        localStorage.setItem("user_city", activeAddr.city || "");
+        localStorage.setItem("user_state", activeAddr.state || "Tamil Nadu");
+        localStorage.setItem("user_pincode", activeAddr.pincode || "");
+        if (activeAddr.name) localStorage.setItem("user_name", activeAddr.name);
+        if (activeAddr.phone) localStorage.setItem("user_phone", activeAddr.phone);
+
+        const apiUrl = import.meta.env.VITE_API_URL || "https://13.210.104.45.sslip.io";
+        fetch(`${apiUrl}/api/auth/profile`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: userEmail,
+            name: activeAddr.name,
+            phone: activeAddr.phone,
+            address: permanentAddress,
+          }),
+        }).catch(() => {});
+        window.dispatchEvent(new Event("storage"));
+      }
+
       setOrderSuccess(createdOrder);
       localStorage.removeItem("shopping_cart");
       window.dispatchEvent(new Event("cart-updated"));
@@ -695,6 +739,23 @@ export default function Cart() {
                             <ArrowLeft className="w-3.5 h-3.5" /> Back to Saved Addresses
                           </button>
                         )}
+
+                        <div className="flex items-center justify-between gap-2 bg-amber-50/70 border border-amber-200/80 rounded-xl p-3">
+                          <div className="text-[11px] font-semibold text-amber-900">
+                            {fetchingLocation
+                              ? "Detecting your current location..."
+                              : "Auto-fill address from GPS/Map or type manually below"}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleFetchLocation(false)}
+                            disabled={fetchingLocation}
+                            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white text-[11px] font-bold cursor-pointer transition-colors"
+                          >
+                            <Navigation className="w-3.5 h-3.5" />
+                            {fetchingLocation ? "Detecting..." : "Use Map / GPS"}
+                          </button>
+                        </div>
 
                         <div>
                           <label className="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">

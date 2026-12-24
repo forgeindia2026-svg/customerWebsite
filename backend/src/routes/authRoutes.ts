@@ -130,6 +130,66 @@ router.post('/register', async (req: Request, res: Response) => {
   }
 });
 
+// POST Customer Mobile-Only Login & Registration
+router.post('/customer-mobile-auth', async (req: Request, res: Response) => {
+  try {
+    const rawPhone = String(req.body?.phone || '').replace(/\D/g, '');
+    const cleanPhone = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
+    const mode = req.body?.mode === 'register' ? 'register' : 'login';
+
+    if (cleanPhone.length !== 10) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid 10-digit mobile number' });
+    }
+
+    let user = await User.findOne({
+      $or: [
+        { phone: cleanPhone },
+        { phone: `+91${cleanPhone}` },
+        { phone: `91${cleanPhone}` },
+        { phone: `+91 ${cleanPhone}` },
+        { email: `${cleanPhone}@mobile.sktech.local` }
+      ]
+    });
+
+    if (mode === 'register') {
+      if (user) {
+        return res.status(400).json({ success: false, message: 'Mobile number already registered. Please Login.' });
+      }
+      user = await new User({
+        name: `Customer ${cleanPhone.slice(-4)}`,
+        email: `${cleanPhone}@mobile.sktech.local`,
+        passwordHash: `mobile-auth-${cleanPhone}`,
+        phone: cleanPhone,
+        role: 'CUSTOMER',
+        address: ''
+      }).save();
+    } else {
+      if (!user) {
+        return res.status(400).json({ success: false, message: 'Mobile number not registered. Please Register first.' });
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: mode === 'register' ? 'Registration successful' : 'Login successful',
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone || cleanPhone,
+        address: user.address || '',
+        avatar: user.avatar || '',
+        amcPlan: user.amcPlan || 'Gold AMC Plan',
+        amcExpires: user.amcExpires || 'May 20, 2026',
+        token: `jwt-session-${user._id}`,
+      },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message || 'Authentication failed' });
+  }
+});
+
 // GET Technicians List
 router.get('/technicians', async (req: Request, res: Response) => {
   try {
