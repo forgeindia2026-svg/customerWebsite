@@ -241,20 +241,20 @@ export default function Header() {
             <div className="hidden sm:block h-4 w-[1px] bg-gray-700/80"></div>
 
             {userToken ? (
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                <span className="text-gray-300 text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate max-w-[95px] sm:max-w-none">
+              <div className="hidden sm:flex items-center gap-3 min-w-0">
+                <span className="text-gray-300 text-xs font-semibold whitespace-nowrap">
                   Hi, {userName || "Customer"}
                 </span>
                 <button
                   onClick={handleLogout}
-                  className="text-[11px] sm:text-xs font-bold text-red-500 hover:text-red-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="text-xs font-bold text-red-500 hover:text-red-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Logout
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="flex items-center gap-1.5 sm:gap-2 hover:text-white font-medium transition-colors whitespace-nowrap shrink-0">
-                <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-500" />
+              <Link to="/login" className="hidden sm:flex items-center gap-2 hover:text-white font-medium transition-colors whitespace-nowrap shrink-0">
+                <User className="h-4 w-4 text-red-500" />
                 <span className="text-gray-100">Login / Register</span>
               </Link>
             )}
@@ -591,6 +591,26 @@ export default function Header() {
                 )}
               </div>
             ))}
+
+            {/* Mobile Auth Greeting */}
+            {userToken ? (
+              <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-xs font-bold text-slate-700">Hi, {userName || "Customer"}</span>
+                <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Logged In</span>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-xs font-bold"
+              >
+                <span className="flex items-center gap-2">
+                  <User className="h-4 w-4" />
+                  Login / Register
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
 
             {/* My Profile */}
             <div className="flex flex-col">
