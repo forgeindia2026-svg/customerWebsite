@@ -228,23 +228,28 @@ router.post('/', async (req: Request, res: Response) => {
 
     const targetDate = date || new Date().toISOString().split('T')[0];
 
-        // ─── Single Visit Upsert Logic ───
+    // ─── Single Visit Upsert Logic ───
     // Within the same visit/day, update the existing report row (Before Photos + After Photos + Status in ONE row).
-    // When technician returns for a new day / clicks 'Continue Work', isNewSession is true so a separate visit row is created.
+    // Visit number is already encoded in `date` (e.g. '2026-12-24 (Visit 2)') so matching jobCode + tech + date
+    // prevents duplicate rows even if `reportId` was not persisted on the client.
     let existingReport: any = null;
     if (req.body.reportId) {
       existingReport = await TechnicianReport.findById(req.body.reportId);
-    } else if (cleanJobCode && cleanJobCode !== 'DAILY WORK LOG' && !req.body.isNewSession) {
+    } else if (cleanJobCode && cleanJobCode !== 'DAILY WORK LOG') {
       const stripped = cleanJobCode.replace(/^#/, '');
-      // First try to find any existing report for this job+tech+date (regardless of status)
-      // This prevents duplicates when a COMPLETED report already exists
+      const techMatchOr = [
+        { technicianId: finalTechId },
+        ...(finalTechName ? [{ technicianName: new RegExp(`^${finalTechName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }] : []),
+      ];
+
+      // First try to find any existing report for this job+tech+date+activityType
       existingReport = await TechnicianReport.findOne({
         $or: [
           { jobCode: cleanJobCode },
           { jobCode: stripped },
           { jobCode: `#${stripped}` }
         ],
-        technicianId: finalTechId,
+        $and: [{ $or: techMatchOr }],
         date: targetDate,
         activityType: activityType || 'General Work'
       }).sort({ _id: -1 });
@@ -257,7 +262,7 @@ router.post('/', async (req: Request, res: Response) => {
             { jobCode: stripped },
             { jobCode: `#${stripped}` }
           ],
-          technicianId: finalTechId,
+          $and: [{ $or: techMatchOr }],
           date: targetDate
         }).sort({ _id: -1 });
       }

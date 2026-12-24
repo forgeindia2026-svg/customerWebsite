@@ -303,8 +303,13 @@ export default function Reports() {
       ? (mainEarningNum + subEarningsTotal)
       : (editingTransaction.technicianEarning !== '' ? Number(editingTransaction.technicianEarning) : (margin > 0 ? Math.round(margin * 0.3) : 0));
 
+    const isoDate = editingTransaction.date
+      ? new Date(`${String(editingTransaction.date).slice(0, 10)}T12:00:00.000Z`).toISOString()
+      : undefined;
+
     const updatedPayload = {
       ...editingTransaction,
+      ...(isoDate ? { createdAt: isoDate, date: String(editingTransaction.date).slice(0, 10) } : {}),
       salesValue: salesNum,
       purchaseValue: purchaseNum,
       companyProfit: profitNum,
@@ -328,6 +333,7 @@ export default function Reports() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             customerName: editingTransaction.customerName,
+            ...(isoDate ? { createdAt: isoDate } : {}),
             assignedTechnician: editingTransaction.createdBy,
             assignedTechnicianName: editingTransaction.createdBy,
             subTechnicians: editingTransaction.subTechnicians || [],
@@ -1393,16 +1399,40 @@ export default function Reports() {
     }
   });
 
-  // Filter rapid accidental duplicate submissions (same jobCode, tech, date & minute timestamp)
+  // Deduplicate submissions for the same jobCode, technician, and date (e.g. Before Photos + After Photos + Completion)
+  // Merge photos and keep the most complete/latest report row so a single visit never shows twice.
   const uniqueGeneralReports = [];
   const seenSubmissionsMap = new Map();
   (generalReportsFormatted || []).forEach(gr => {
     const code = (gr.jobCode || '').replace(/^#/, '').trim().toUpperCase();
     const tech = (gr.technician || '').toLowerCase().trim();
-    const key = `${code}_${tech}_${gr.date}_${gr.time}`;
+    const dateKey = (gr.date || '').trim();
+    const key = `${code}_${tech}_${dateKey}`;
     if (code && code !== 'DAILY WORK LOG') {
-      if (seenSubmissionsMap.has(key)) return;
-      seenSubmissionsMap.set(key, true);
+      if (seenSubmissionsMap.has(key)) {
+        const existingIdx = seenSubmissionsMap.get(key);
+        const existing = uniqueGeneralReports[existingIdx];
+        const mergedBefore = Array.from(new Set([...(existing.beforePhotos || []), ...(gr.beforePhotos || [])]));
+        const mergedAfter = Array.from(new Set([...(existing.afterPhotos || []), ...(gr.afterPhotos || [])]));
+        const existingIsCompleted = (existing.jobStatus || existing.status || '').toUpperCase().includes('COMPLET');
+        const currentIsCompleted = (gr.jobStatus || gr.status || '').toUpperCase().includes('COMPLET');
+
+        if (currentIsCompleted && !existingIsCompleted) {
+          uniqueGeneralReports[existingIdx] = {
+            ...gr,
+            beforePhotos: mergedBefore,
+            afterPhotos: mergedAfter,
+          };
+        } else {
+          uniqueGeneralReports[existingIdx] = {
+            ...existing,
+            beforePhotos: mergedBefore,
+            afterPhotos: mergedAfter,
+          };
+        }
+        return;
+      }
+      seenSubmissionsMap.set(key, uniqueGeneralReports.length);
     }
     uniqueGeneralReports.push(gr);
   });
