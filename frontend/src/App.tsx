@@ -21,6 +21,10 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
+        element: <Products />,
+      },
+      {
+        path: "home",
         element: <Home />,
       },
       {
